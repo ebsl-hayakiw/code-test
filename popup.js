@@ -1,6 +1,8 @@
 document.addEventListener('DOMContentLoaded', async () => {
     const apiKeyInput = document.getElementById('apiKey');
+    const dataSourceSelect = document.getElementById('dataSource');
     const sourceUrlInput = document.getElementById('sourceUrl');
+    const excelFileInput = document.getElementById('excelFile');
     const fillButton = document.getElementById('fillButton');
     const statusDiv = document.getElementById('status');
     const fieldListDiv = document.getElementById('fieldList');
@@ -35,6 +37,40 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
     
+    // データソース切り替え処理
+    dataSourceSelect.addEventListener('change', function() {
+        const urlGroup = document.getElementById('urlGroup');
+        const fileGroup = document.getElementById('fileGroup');
+        
+        if (this.value === 'excel') {
+            urlGroup.style.display = 'none';
+            fileGroup.style.display = 'block';
+        } else {
+            urlGroup.style.display = 'block';
+            fileGroup.style.display = 'none';
+        }
+    });
+    
+    // ファイル選択時の処理
+    excelFileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        const label = e.target.nextElementSibling;
+        
+        if (file) {
+            label.innerHTML = `
+                <div class="file-upload-icon">📊</div>
+                <div>選択済み: ${file.name}</div>
+                <div style="font-size: 0.8em; opacity: 0.7;">${(file.size / 1024).toFixed(1)} KB</div>
+            `;
+        } else {
+            label.innerHTML = `
+                <div class="file-upload-icon">📊</div>
+                <div>Excelファイルを選択してください</div>
+                <div style="font-size: 0.8em; opacity: 0.7;">対応形式: .xlsx, .xls</div>
+            `;
+        }
+    });
+    
     // 初期読み込み
     loadFormInfo();
     
@@ -47,15 +83,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     // データ取得とフォーム入力
     fillButton.addEventListener('click', async () => {
         const apiKey = apiKeyInput.value.trim();
+        const dataSource = dataSourceSelect.value;
         const sourceUrl = sourceUrlInput.value.trim();
+        const excelFile = excelFileInput.files[0];
         
         if (!apiKey) {
             updateStatus('APIキーを入力してください', 'error');
             return;
         }
         
-        if (!sourceUrl) {
+        if (dataSource === 'url' && !sourceUrl) {
             updateStatus('データ取得元URLを入力してください', 'error');
+            return;
+        }
+        
+        if (dataSource === 'excel' && !excelFile) {
+            updateStatus('Excelファイルを選択してください', 'error');
             return;
         }
         
@@ -77,11 +120,20 @@ document.addEventListener('DOMContentLoaded', async () => {
                 throw new Error('フォーム情報の取得に失敗しました');
             }
             
-            // データをスクレイピング
-            const scrapingResponse = await chrome.tabs.sendMessage(tab.id, {
-                action: 'scrapeData',
-                url: sourceUrl
-            });
+            // データを取得（URLまたはExcel）
+            let scrapingResponse;
+            if (dataSource === 'url') {
+                scrapingResponse = await chrome.tabs.sendMessage(tab.id, {
+                    action: 'scrapeData',
+                    url: sourceUrl
+                });
+            } else {
+                // Excelファイルを読み取り
+                scrapingResponse = await chrome.tabs.sendMessage(tab.id, {
+                    action: 'readExcelData',
+                    file: excelFile
+                });
+            }
             
             if (!scrapingResponse.success) {
                 throw new Error('データの取得に失敗しました: ' + scrapingResponse.error);

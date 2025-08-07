@@ -19,6 +19,11 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         fillForm(request.mappedData, sendResponse);
         return true;
     }
+    
+    if (request.action === 'readExcelData') {
+        readExcelData(request.file, sendResponse);
+        return true;
+    }
 });
 
 // フォーム情報を取得
@@ -283,6 +288,80 @@ function fillForm(mappedData, sendResponse) {
         sendResponse({success: true, filledCount});
     } catch (error) {
         console.error('Error filling form:', error);
+        sendResponse({success: false, error: error.message});
+    }
+}
+
+// SheetJSライブラリを動的に読み込む
+async function loadSheetJS() {
+    return new Promise((resolve, reject) => {
+        if (window.XLSX) {
+            resolve();
+            return;
+        }
+        
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js';
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('SheetJSの読み込みに失敗しました'));
+        document.head.appendChild(script);
+    });
+}
+
+// Excelファイルからデータを読み取り
+async function readExcelData(file, sendResponse) {
+    try {
+        await loadSheetJS();
+        
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                
+                // 最初のシートを取得
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+                
+                // JSONに変換
+                const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                
+                // データを整理
+                const extractedData = {
+                    title: file.name,
+                    sheetName: firstSheetName,
+                    headers: jsonData.length > 0 ? jsonData[0] : [],
+                    rows: jsonData.slice(1),
+                    data: jsonData,
+                    bodyText: jsonData.map(row => row.join(' ')).join(' ')
+                };
+                
+                // フォーマットをWebスクレイピングと同じ形式に合わせる
+                const formattedData = {
+                    title: extractedData.title,
+                    headings: [extractedData.sheetName],
+                    paragraphs: extractedData.rows.map(row => row.join(' - ')).filter(text => text.trim()),
+                    lists: extractedData.rows.flat().filter(cell => cell && cell.toString().trim()),
+                    links: [],
+                    images: [],
+                    tables: [extractedData.data],
+                    bodyText: extractedData.bodyText
+                };
+                
+                sendResponse({success: true, data: formattedData});
+            } catch (error) {
+                console.error('Excel parsing error:', error);
+                sendResponse({success: false, error: 'Excelファイルの解析に失敗しました: ' + error.message});
+            }
+        };
+        
+        reader.onerror = () => {
+            sendResponse({success: false, error: 'ファイルの読み取りに失敗しました'});
+        };
+        
+        reader.readAsArrayBuffer(file);
+    } catch (error) {
+        console.error('Error reading Excel data:', error);
         sendResponse({success: false, error: error.message});
     }
 }
