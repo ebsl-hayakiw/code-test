@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工事情報入力フォーム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 20%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-container {
+            padding: 40px;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .form-section h2 {
+            color: #667eea;
+            margin-bottom: 25px;
+            font-size: 1.4em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+            position: relative;
+        }
+
+        .form-section h2::before {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .form-grid-full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        .required {
+            color: #e74c3c;
+            margin-left: 3px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .form-control:hover {
+            border-color: #667eea;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        select.form-control {
+            cursor: pointer;
+        }
+
+        .date-range {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .date-range input {
+            flex: 1;
+        }
+
+        .date-separator {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #667eea;
+        }
+
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-upload-label {
+            display: block;
+            padding: 20px;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+
+        .file-upload-label:hover {
+            background: #e8edff;
+            border-color: #5a67d8;
+        }
+
+        .file-upload-icon {
+            font-size: 2em;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .progress-indicator {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9ff;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .progress-step.active {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .progress-step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.8em;
+        }
+
+        .progress-step.active .progress-step-number {
+            background: #667eea;
+            color: white;
+        }
+
+        .progress-step.completed .progress-step-number {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .validation-message {
+            color: #e74c3c;
+            font-size: 0.85em;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-control.error {
+            border-color: #e74c3c;
+            background: #fdf2f2;
+        }
+
+        .form-control.error + .validation-message {
+            display: block;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .date-range {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>工事情報入力フォーム</h1>
+            <div class="subtitle">新規工事案件の登録</div>
+        </div>
+        
+        <div class="form-container">
+            <div class="progress-indicator">
+                <div class="progress-step active">
+                    <div class="progress-step-number">1</div>
+                    <span>基本情報</span>
+                </div>
+                <div class="progress-step">
+                    <div class="progress-step-number">2</div>
+                    <span>工期・予算</span>
+                </div>
+                <div class="progress-step">
+                    <div class="progress-step-number">3</div>
+                    <span>担当者情報</span>
+                </div>
+                <div class="progress-step">
+                    <div class="progress-step-number">4</div>
+                    <span>確認</span>
+                </div>
+            </div>
+
+            <div class="success-message" id="successMessage">
+                工事情報が正常に登録されました。
+            </div>
+
+            <form id="constructionForm">
+                <div class="form-section">
+                    <h2>基本情報</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="projectName">工事名称 <span class="required">*</span></label>
+                            <input type="text" id="projectName" name="projectName" class="form-control" required>
+                            <div class="validation-message">工事名称を入力してください。</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="projectId">案件ID</label>
+                            <input type="text" id="projectId" name="projectId" class="form-control" placeholder="自動生成されます" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="client">発注者 <span class="required">*</span></label>
+                            <input type="text" id="client" name="client" class="form-control" required>
+                            <div class="validation-message">発注者を入力してください。</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="contractor">施工業者 <span class="required">*</span></label>
+                            <input type="text" id="contractor" name="contractor" class="form-control" required>
+                            <div class="validation-message">施工業者を入力してください。</div>
+                        </div>
+                        <div class="form-group form-grid-full">
+                            <label for="location">工事場所 <span class="required">*</span></label>
+                            <input type="text" id="location" name="location" class="form-control" required>
+                            <div class="validation-message">工事場所を入力してください。</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="workType">工事区分 <span class="required">*</span></label>
+                            <select id="workType" name="workType" class="form-control" required>
+                                <option value="">選択してください</option>
+                                <option value="新築">新築工事</option>
+                                <option value="改修">改修工事</option>
+                                <option value="解体">解体工事</option>
+                                <option value="設備">設備工事</option>
+                                <option value="その他">その他</option>
+                            </select>
+                            <div class="validation-message">工事区分を選択してください。</div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="description">工事内容詳細</label>
+                        <textarea id="description" name="description" class="form-control" rows="4" placeholder="工事の詳細内容を記入してください"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>工期・予算情報</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="startDate">開始予定日 <span class="required">*</span></label>
+                            <input type="date" id="startDate" name="startDate" class="form-control" required>
+                            <div class="validation-message">開始予定日を入力してください。</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="endDate">完了予定日 <span class="required">*</span></label>
+                            <input type="date" id="endDate" name="endDate" class="form-control" required>
+                            <div class="validation-message">完了予定日を入力してください。</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="budget">契約金額 <span class="required">*</span></label>
+                            <input type="number" id="budget" name="budget" class="form-control" min="0" step="1000" required>
+                            <div class="validation-message">契約金額を入力してください。</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>担当者情報</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="supervisor">現場監督 <span class="required">*</span></label>
+                            <input type="text" id="supervisor" name="supervisor" class="form-control" required>
+                            <div class="validation-message">現場監督を入力してください。</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="supervisorPhone">現場監督連絡先</label>
+                            <input type="tel" id="supervisorPhone" name="supervisorPhone" class="form-control" placeholder="03-1234-5678">
+                        </div>
+                        <div class="form-group">
+                            <label for="projectManager">プロジェクトマネージャー</label>
+                            <input type="text" id="projectManager" name="projectManager" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="qualityManager">品質管理責任者</label>
+                            <input type="text" id="qualityManager" name="qualityManager" class="form-control">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="clearForm()">クリア</button>
+                    <button type="button" class="btn btn-secondary" onclick="saveDraft()">下書き保存</button>
+                    <button type="submit" class="btn btn-primary">登録</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 自動生成されるプロジェクトID
+        document.addEventListener('DOMContentLoaded', function() {
+            const projectId = 'PROJ-' + new Date().getFullYear() + '-' + 
+                            String(Date.now()).slice(-6);
+            document.getElementById('projectId').value = projectId;
+        });
+
+        // フォームバリデーション
+        function validateForm() {
+            const requiredFields = document.querySelectorAll('input[required], select[required]');
+            let isValid = true;
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    field.classList.add('error');
+                    isValid = false;
+                } else {
+                    field.classList.remove('error');
+                }
+            });
+
+            // 日付の妥当性チェック
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            if (startDate && endDate && new Date(startDate) >= new Date(endDate)) {
+                document.getElementById('endDate').classList.add('error');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        // フォーム送信
+        document.getElementById('constructionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (validateForm()) {
+                // 成功メッセージ表示
+                const successMessage = document.getElementById('successMessage');
+                successMessage.style.display = 'block';
+                
+                // フォームをリセット
+                setTimeout(() => {
+                    this.reset();
+                    successMessage.style.display = 'none';
+                    // 新しいプロジェクトIDを生成
+                    const projectId = 'PROJ-' + new Date().getFullYear() + '-' + 
+                                    String(Date.now()).slice(-6);
+                    document.getElementById('projectId').value = projectId;
+                }, 3000);
+            }
+        });
+
+        // リアルタイムバリデーション
+        document.querySelectorAll('input[required], select[required]').forEach(field => {
+            field.addEventListener('blur', function() {
+                if (!this.value.trim()) {
+                    this.classList.add('error');
+                } else {
+                    this.classList.remove('error');
+                }
+            });
+
+            field.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.classList.remove('error');
+                }
+            });
+        });
+
+        // フォームクリア
+        function clearForm() {
+            if (confirm('入力内容をクリアしてよろしいですか？')) {
+                document.getElementById('constructionForm').reset();
+                document.querySelectorAll('.form-control').forEach(field => {
+                    field.classList.remove('error');
+                });
+                // 新しいプロジェクトIDを生成
+                const projectId = 'PROJ-' + new Date().getFullYear() + '-' + 
+                                String(Date.now()).slice(-6);
+                document.getElementById('projectId').value = projectId;
+            }
+        }
+
+        // 下書き保存
+        function saveDraft() {
+            const formData = new FormData(document.getElementById('constructionForm'));
+            const data = Object.fromEntries(formData.entries());
+            
+            // 実際の実装では、サーバーに保存
+            console.log('下書き保存:', data);
+            alert('下書きを保存しました。');
+        }
+
+        // ファイルアップロード処理
+        document.getElementById('documents').addEventListener('change', function(e) {
+            const files = e.target.files;
+            const label = e.target.nextElementSibling;
+            
+            if (files.length > 0) {
+                const fileNames = Array.from(files).map(file => file.name).join(', ');
+                label.innerHTML = `
+                    <div class="file-upload-icon">📁</div>
+                    <div>${files.length}個のファイルが選択されました</div>
+                    <div style="font-size: 0.8em; color: #666; margin-top: 5px;">${fileNames}</div>
+                `;
+            }
+        });
+
+        // 日付の自動設定（今日以降の日付のみ選択可能）
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('startDate').min = today;
+        document.getElementById('endDate').min = today;
+
+        // 開始日が変更された時に完了日の最小値を更新
+        document.getElementById('startDate').addEventListener('change', function() {
+            document.getElementById('endDate').min = this.value;
+        });
+
+        // 予算の千円区切り表示
+        document.getElementById('budget').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/,/g, '');
+            if (value) {
+                e.target.value = parseInt(value).toLocaleString();
+            }
+        });
+    </script>
+</body>
+</html>
